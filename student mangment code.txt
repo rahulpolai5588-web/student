@@ -1,0 +1,141 @@
+#include <iostream>
+#include <fstream>
+#include <iomanip>
+#include <string>
+using namespace std;
+
+class Bank {
+    int accNo;
+    string name;
+    float balance;
+
+public:
+    Bank() {
+        accNo = 0;
+        name = "";
+        balance = 0.0;
+    }
+
+    void createAccount() {
+        cout << "Enter Account Number: ";
+        cin >> accNo;
+        cin.ignore();
+        cout << "Enter Account Holder Name: ";
+        getline(cin, name);
+        cout << "Enter Initial Balance: ";
+        cin >> balance;
+        cout << "\nAccount Created Successfully!\n";
+    }
+
+    void showAccount() const {
+        cout << left << setw(10) << accNo
+             << setw(20) << name
+             << setw(10) << balance << endl;
+    }
+
+    int getAccNo() const { return accNo; }
+    float getBalance() const { return balance; }
+    string getName() const { return name; }
+
+    void deposit(float amt) { balance += amt; }
+    void withdraw(float amt) { 
+        if (amt > balance)
+            cout << "Insufficient Balance!\n";
+        else
+            balance -= amt;
+    }
+
+    void saveToFile() {
+        ofstream fout("bank.txt", ios::app);
+        fout << accNo << "," << name << "," << balance << endl;
+        fout.close();
+    }
+};
+
+void displayAll() {
+    ifstream fin("bank.txt");
+    if (!fin) {
+        cout << "No accounts found.\n";
+        return;
+    }
+    cout << left << setw(10) << "Acc No"
+         << setw(20) << "Name"
+         << setw(10) << "Balance" << endl;
+    cout << "---------------------------------------------\n";
+    int acc;
+    string name;
+    float bal;
+    char comma;
+    while (fin >> acc >> comma) {
+        getline(fin, name, ',');
+        fin >> bal;
+        fin.ignore();
+        cout << left << setw(10) << acc
+             << setw(20) << name
+             << setw(10) << bal << endl;
+    }
+    fin.close();
+}
+
+void searchAccount(int n) {
+    ifstream fin("bank.txt");
+    int acc;
+    string name;
+    float bal;
+    char comma;
+    bool found = false;
+
+    while (fin >> acc >> comma) {
+        getline(fin, name, ',');
+        fin >> bal;
+        fin.ignore();
+        if (acc == n) {
+            cout << "\nAccount Found:\n";
+            cout << left << setw(10) << "Acc No"
+                 << setw(20) << "Name"
+                 << setw(10) << "Balance" << endl;
+            cout << left << setw(10) << acc
+                 << setw(20) << name
+                 << setw(10) << bal << endl;
+            found = true;
+            break;
+        }
+    }
+    fin.close();
+    if (!found)
+        cout << "Account not found.\n";
+}
+
+int main() {
+    int choice;
+    do {
+        cout << "\n--- Bank Management System ---\n";
+        cout << "1. Create Account\n";
+        cout << "2. Display All Accounts\n";
+        cout << "3. Search Account\n";
+        cout << "4. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            Bank b;
+            b.createAccount();
+            b.saveToFile();
+        } 
+        else if (choice == 2)
+            displayAll();
+        else if (choice == 3) {
+            int n;
+            cout << "Enter Account Number to Search: ";
+            cin >> n;
+            searchAccount(n);
+        } 
+        else if (choice == 4)
+            cout << "Exiting Program...\n";
+        else
+            cout << "Invalid Choice!\n";
+
+    } while (choice != 4);
+
+    return 0;
+}
